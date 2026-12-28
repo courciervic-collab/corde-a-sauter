@@ -187,7 +187,10 @@ function loadVision() {
 }
 function say(text) {
   if (!opts.voice || !('speechSynthesis' in window)) return;
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.1;
+  // Seulement une voix installée sur l'appareil : certaines autres passent par un serveur.
+  const all = speechSynthesis.getVoices(), voice = all.find(v => v.localService && v.lang.startsWith('fr'));
+  if (all.length && !voice) return;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'fr-FR'; u.rate = 1.1; if (voice) u.voice = voice;
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 function tick() {
