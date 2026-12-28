@@ -16,7 +16,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main id="home" class="screen">
+<div id="home">
+<main id="p-sauter" class="page">
   <header class="track">
     <svg class="lanes" viewBox="0 0 400 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <g fill="none" stroke="#fff" stroke-width="3" opacity=".38">
@@ -25,7 +26,7 @@
         <path d="M-150 420C-100 190 70 45 460 -8"/>
       </g>
     </svg>
-    <div class="bar"><h1>Corde à sauter</h1><button id="openSettings" class="ghost">Réglages</button></div>
+    <div class="bar"><h1>Corde à sauter</h1></div>
     <div class="record">
       <svg viewBox="0 0 320 250" aria-hidden="true">
         <path id="rope" d="M34 92C20 300 300 300 286 92" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
@@ -36,7 +37,12 @@
     <button id="start" class="go">Commencer à sauter</button>
   </header>
   <button id="install" class="install" hidden>Mettre l'appli sur l'écran d'accueil</button>
-  <section id="progress" class="wrap">
+  <div class="wrap">
+    <div id="backup" class="note" hidden><p>Tes séances ne sont que sur ce téléphone. Garde une copie de temps en temps.</p><button id="backupGo" class="outline">Télécharger</button></div>
+    <section id="today"></section>
+    <section id="week"></section>
+    <h2>Autres séances</h2>
+    <div id="modes" class="list"></div>
     <details id="howto">
       <summary>Comment placer le téléphone</summary>
       <svg viewBox="0 0 340 170" role="img" aria-label="Le téléphone est posé par terre contre le mur, incliné vers le haut. Tu sautes face à lui, à deux mètres environ.">
@@ -56,30 +62,57 @@
       <p class="soft">Elle ne voit pas la corde : un arrêt suivi d'une reprise en moins de 8 secondes est noté « raté ». Si elle ne voit que tes jambes, elle suit leur mouvement, et sauter d'un pied sur l'autre peut être mal compté. Les doubles passages de corde comptent pour un seul saut. Dans la pénombre, le compte peut se tromper.</p>
       <p class="soft">L'image de la caméra reste sur ton téléphone. Rien n'est filmé ni envoyé.</p>
     </details>
-    <div id="full" hidden>
-      <div class="chartHead"><h2>Ta progression</h2>
-        <div class="seg" id="metric" role="group" aria-label="Valeur affichée">
-          <button data-m="best">Record</button><button data-m="avg">Moyenne</button><button data-m="total">Total</button>
-        </div></div>
-      <p id="chartNote" class="soft"></p>
-      <div id="chart"></div>
-      <div class="seg small" id="range" role="group" aria-label="Période" hidden><button data-r="30">30 dernières séances</button><button data-r="0">Toutes</button></div>
-      <dl id="tiles"></dl>
-      <h2>Tes séances</h2>
-      <ul id="history"></ul>
-    </div>
-  </section>
+  </div>
 </main>
 
-<main id="live" class="screen" hidden>
-  <div class="view" id="view"><video id="video" playsinline muted></video><canvas id="overlay"></canvas>
-    <button id="flip">Changer de caméra</button></div>
+<main id="p-progres" class="page wrap" hidden>
+  <h1>Progrès</h1>
+  <p id="none">Tes statistiques apparaîtront ici après ta première séance.</p>
+  <div id="full" hidden>
+    <div class="chartHead"><h2>Ta progression</h2>
+      <div class="seg" id="metric" role="group" aria-label="Valeur affichée"><button data-v="best">Record</button><button data-v="avg">Moyenne</button><button data-v="total">Total</button></div></div>
+    <p id="chartNote" class="soft"></p>
+    <div id="chart" class="chart"></div>
+    <div class="seg small" id="range" role="group" aria-label="Période" hidden><button data-v="30">30 dernières séances</button><button data-v="0">Toutes</button></div>
+    <dl id="tiles" class="tiles"></dl>
+    <h2>Records</h2><ul id="records" class="rows"></ul>
+    <h2>Calendrier</h2><div id="calendar"></div>
+    <h2>Étapes</h2><ul id="badges"></ul>
+    <h2>Tes séances</h2><ul id="history"></ul>
+  </div>
+  <button id="manual" class="outline wide">Ajouter une séance faite sans l'appli</button>
+</main>
+
+<main id="p-coach" class="page wrap" hidden>
+  <h1>Coach</h1>
+  <div id="care"></div>
+  <section id="program"></section>
+  <section id="monthly"></section>
+  <h2>Mouvements</h2><div id="moves" class="list"></div>
+  <h2>Longueur de corde</h2><div id="length"></div>
+</main>
+
+<main id="p-reglages" class="page wrap" hidden>
+  <h1>Réglages</h1>
+  <div id="settings"></div>
+</main>
+<nav aria-label="Pages"><a href="#sauter">Sauter</a><a href="#progres">Progrès</a><a href="#coach">Coach</a><a href="#reglages">Réglages</a></nav>
+</div>
+
+<main id="live" hidden>
+  <div class="view" id="view"><video id="video" playsinline muted></video><canvas id="overlay"></canvas><button id="flip">Changer de caméra</button></div>
   <div class="panel">
     <p id="status" role="status">Préparation…</p>
-    <div class="liveCount"><strong id="count">0</strong><span id="countLabel">sauts d'affilée</span></div>
-    <dl><div><dt>Record</dt><dd id="lBest">0</dd></div><div><dt>Dernière série</dt><dd id="lLast">0</dd></div><div><dt>Total séance</dt><dd id="lTotal">0</dd></div></dl>
-    <button id="stop">Terminer</button>
+    <div class="liveCount"><p id="goal" hidden></p><strong id="count">0</strong><span id="countLabel">sauts d'affilée</span></div>
+    <dl><div><dt>Temps</dt><dd id="lTime">0:00</dd></div><div><dt>Cadence</dt><dd id="lNow">0</dd></div><div><dt>Moyenne</dt><dd id="lRate">0</dd></div>
+      <div><dt>Record</dt><dd id="lBest">0</dd></div><div><dt>Dernière série</dt><dd id="lLast">0</dd></div><div><dt>Total</dt><dd id="lTotal">0</dd></div></dl>
+    <div class="stops"><button id="pause">Pause</button><button id="stop">Terminer</button></div>
   </div>
+</main>
+
+<main id="guide" hidden>
+  <p id="gStep"></p><h1 id="gName"></h1><p id="gText"></p><strong id="gLeft"></strong>
+  <div class="stops"><button id="gQuit">Arrêter</button><button id="gNext">Suivant</button></div>
 </main>
 
 <dialog id="calib"><div class="sheet">
@@ -90,31 +123,8 @@
   <div class="row" id="cDone" hidden><button id="cAgain" class="outline">Refaire</button><button id="cClose" class="solid">C'est bon</button></div>
 </div></dialog>
 
-<dialog id="detail"><div class="sheet">
-  <h2 id="dTitle"></h2><p id="dSub" class="soft"></p><dl id="dTiles"></dl>
-  <h3>Séries</h3><ul id="dSeries"></ul>
-  <p class="soft">Raté ou pause ? Touche le mot pour le corriger. Une série comptée de travers peut être retirée.</p>
-  <div class="row"><button id="dDelete" class="danger">Supprimer</button><button id="dClose" class="solid">Fermer</button></div>
-</div></dialog>
-
-<dialog id="settings"><div class="sheet">
-  <h2>Réglages</h2>
-  <h3>Calibration</h3>
-  <p id="oCalib" class="soft"></p>
-  <div class="row tight"><button id="calibrate" class="outline">Calibrer sur 20 sauts</button></div>
-  <h3>Sensibilité</h3>
-  <div class="seg" id="oSens" role="group" aria-label="Sensibilité"><button data-v="faible">Faible</button><button data-v="normale">Normale</button><button data-v="forte">Forte</button></div>
-  <p class="soft">Des sauts oubliés : choisis Forte. Des sauts en trop : choisis Faible.</p>
-  <h3>Pause qui termine la série</h3>
-  <div class="seg" id="oStop" role="group" aria-label="Pause qui termine la série"><button data-v="1000">1 s</button><button data-v="1500">1,5 s</button><button data-v="2000">2 s</button></div>
-  <label class="check"><input type="checkbox" id="oVoice"><span>Parler : placement, séries et records</span></label>
-  <label class="check"><input type="checkbox" id="oTick"><span>Un petit son à chaque saut</span></label>
-  <h3>Sauvegarde</h3>
-  <p class="soft">Tes séances sont gardées sur ce téléphone. Télécharge une copie avant d'en changer.</p>
-  <div class="row"><button id="export" class="outline">Télécharger</button><button id="import" class="outline">Restaurer</button></div>
-  <input type="file" id="file" accept="application/json,.json" hidden>
-  <div class="row"><button id="sClose" class="solid">Fermer</button></div>
-</div></dialog>
+<dialog id="sheet"><div class="sheet"></div></dialog>
+<input type="file" id="file" accept="application/json,.json" hidden>
 <div id="toast" role="status" hidden><span></span><button hidden>Annuler</button></div>
 <script type="module" src="app.js"></script>
 </body>

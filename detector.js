@@ -189,7 +189,7 @@ export class JumpCounter {
 
   finish(end = 'fin') {
     const s = this.series; this.series = null; this.amps = [];
-    if (s && s.n >= MIN_SERIES) this.onSeriesEnd?.({ n: s.n, ms: Math.round(s.last - s.start), start: s.start, last: s.last, end });
+    if (s && s.n >= MIN_SERIES) this.onSeriesEnd?.({ n: s.n, ms: Math.round(s.last - s.start), start: s.start, last: s.last, end, times: s.times });
   }
 }
 
@@ -204,21 +204,25 @@ export class JumpDetector {
       onSeriesEnd: s => { if (this.source === src) this.ended(s, src); },
     });
     this.counters = { corps: make('corps'), mouvement: make('mouvement') };
-    this.source = 'corps'; this.carry = 0; this.good = []; this.info = null; this.amount = 0;
+    this.source = 'corps'; this.carry = 0; this.past = []; this.slow = false; this.good = []; this.info = null; this.amount = 0;
   }
   get count() { const n = this.counters[this.source].count; return n ? n + this.carry : 0; }
 
   ended(s, src) {
     const n = s.n + this.carry, other = src === 'corps' ? 'mouvement' : 'corps', o = this.counters[other].series;
-    this.carry = 0;
+    const times = [...this.past.filter(t => t < s.times[0]), ...s.times];
+    this.carry = 0; this.past = [];
     // Cette façon de compter a décroché, mais l'autre voit encore sauter : elle prend la suite.
     if (o && o.n >= MIN_SERIES && o.start < s.last && o.last > s.last && this.trust < 0.95) {
-      this.source = other; this.carry = n + o.times.filter(t => t > s.last + MIN_GAP).length - o.n;
+      this.source = other; this.past = times; this.carry = n + o.times.filter(t => t > s.last + MIN_GAP).length - o.n;
       return;
     }
     if (o && o.start <= s.last) this.counters[other].series = null;      // la même série, vue des deux côtés
-    this.onSeriesEnd?.({ ...s, n, source: src });
+    this.onSeriesEnd?.({ ...s, n, times, source: src });
   }
+
+  // Instants des sauts de la série en cours, y compris ceux comptés avant un relais.
+  get times() { const s = this.counters[this.source].series; return s ? [...this.past.filter(t => t < s.times[0]), ...s.times] : []; }
 
   // Une image. Renvoie les échantillons produits, pour pouvoir recompter plus tard.
   // landmarks : points du corps, null si personne n'est reconnu, undefined si on n'a pas cherché.
@@ -240,22 +244,24 @@ export class JumpDetector {
 
   // Chercher le corps coûte cher. Quand on suit les jambes par l'image, une fois sur quatre suffit,
   // et le téléphone garde sa vitesse pour ne rater aucun saut.
-  wantsPose(frame) { return this.source === 'corps' || this.trust > 0.5 || frame % 4 === 0; }
+  // slow : le téléphone rame, on passe à la méthode légère.
+  wantsPose(frame) { return this.slow ? frame % 6 === 0 : this.source === 'corps' || this.trust > 0.5 || frame % 4 === 0; }
 
   choose() {
-    const want = this.trust >= 0.85 ? 'corps' : 'mouvement';
+    const want = this.trust >= 0.85 && !this.slow ? 'corps' : 'mouvement';
     if (want === this.source) return;
     const shown = this.count;
     if (shown && want === 'corps') return;        // en pleine série, on ne revient pas en arrière
     const next = this.counters[want];
     if (shown && !next.count) return;             // le relais n'a rien compté : on garde ce qu'on a
+    this.past = shown ? this.times : [];
     this.source = want; this.carry = shown ? shown - next.count : 0;
   }
   tick(t) { this.counters.corps.tick(t); this.counters.mouvement.tick(t); }
   finish() { const o = this.source === 'corps' ? 'mouvement' : 'corps'; this.counters[o].finish(); this.counters[this.source].finish(); }
   // Oublie tout ce qui précède : fin du compte à rebours, changement de caméra.
   restart() {
-    this.pose.reset(); this.motion.reset(); this.carry = 0; this.good = [];
+    this.pose.reset(); this.motion.reset(); this.carry = 0; this.past = []; this.good = [];
     for (const c of Object.values(this.counters)) { c.series = null; c.amps = []; c.resetMotion(); }
   }
 }
