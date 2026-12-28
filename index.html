@@ -37,15 +37,25 @@
   </header>
   <button id="install" class="install" hidden>Mettre l'appli sur l'écran d'accueil</button>
   <section id="progress" class="wrap">
-    <div id="empty">
-      <h2>Ta première séance</h2>
+    <details id="howto">
+      <summary>Comment placer le téléphone</summary>
+      <svg viewBox="0 0 340 170" role="img" aria-label="Le téléphone est posé par terre contre le mur, incliné vers le haut. Tu sautes face à lui, à deux mètres environ.">
+        <path d="M58 138L318 20V150Z" fill="var(--fill)"/>
+        <path d="M34 8V150H330" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="42" y="96" width="9" height="54" rx="3" transform="rotate(-14 46 150)" fill="var(--mark)"/>
+        <g fill="none" stroke="var(--ink)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M246 78L240 106L247 134H238"/><path d="M246 78L254 106L259 134H250"/><path d="M246 44V78"/></g><circle cx="246" cy="27" r="10" fill="var(--ink)"/>
+        <path d="M246 50L228 66L216 62M246 50L264 66L276 62" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M216 62C196 168 296 168 276 62" fill="none" stroke="var(--mark)" stroke-width="3"/>
+      </svg>
       <ol>
-        <li>Pose le téléphone debout, à hauteur de genou ou de taille.</li>
-        <li>Recule de 2 à 3 mètres, pour qu'on te voie de la tête aux pieds.</li>
-        <li>Saute. Le compteur démarre au troisième saut d'affilée et repart à zéro quand tu t'arrêtes.</li>
+        <li>Pose le téléphone par terre, debout contre le mur, l'écran vers toi et incliné vers le haut.</li>
+        <li>Appuie sur Commencer, puis recule de deux grands pas. Tu as 5 secondes, et la voix te guide.</li>
+        <li>Saute. Le compteur s'affiche au troisième saut d'affilée et repart à zéro quand tu t'arrêtes.</li>
       </ol>
+      <h3>Ce que l'appli ne sait pas faire</h3>
+      <p class="soft">Elle ne voit pas la corde : un arrêt suivi d'une reprise en moins de 8 secondes est noté « raté ». Si elle ne voit que tes jambes, elle suit leur mouvement, et sauter d'un pied sur l'autre peut être mal compté. Les doubles passages de corde comptent pour un seul saut. Dans la pénombre, le compte peut se tromper.</p>
       <p class="soft">L'image de la caméra reste sur ton téléphone. Rien n'est filmé ni envoyé.</p>
-    </div>
+    </details>
     <div id="full" hidden>
       <div class="chartHead"><h2>Ta progression</h2>
         <div class="seg" id="metric" role="group" aria-label="Valeur affichée">
@@ -62,31 +72,42 @@
 </main>
 
 <main id="live" class="screen" hidden>
-  <video id="video" playsinline muted></video><canvas id="overlay"></canvas>
-  <div class="shade"></div>
-  <div class="liveTop"><p id="status" role="status">Préparation…</p><button id="flip" class="ghost">Changer de caméra</button></div>
-  <div class="liveCount"><strong id="count">0</strong><span id="countLabel">sauts d'affilée</span></div>
-  <div class="liveBottom">
+  <div class="view" id="view"><video id="video" playsinline muted></video><canvas id="overlay"></canvas>
+    <button id="flip">Changer de caméra</button></div>
+  <div class="panel">
+    <p id="status" role="status">Préparation…</p>
+    <div class="liveCount"><strong id="count">0</strong><span id="countLabel">sauts d'affilée</span></div>
     <dl><div><dt>Record</dt><dd id="lBest">0</dd></div><div><dt>Dernière série</dt><dd id="lLast">0</dd></div><div><dt>Total séance</dt><dd id="lTotal">0</dd></div></dl>
-    <button id="stop" class="go">Terminer la séance</button>
+    <button id="stop">Terminer</button>
   </div>
 </main>
+
+<dialog id="calib"><div class="sheet">
+  <h2 id="cTitle">Combien de sauts as-tu faits ?</h2>
+  <p id="cText" class="soft"></p>
+  <div id="cAsk"><div class="stepper"><button id="cMinus" aria-label="Un de moins">−</button><output id="cN">20</output><button id="cPlus" aria-label="Un de plus">+</button></div>
+  <div class="row"><button id="cCancel" class="outline">Annuler</button><button id="cOk" class="solid">Régler</button></div></div>
+  <div class="row" id="cDone" hidden><button id="cAgain" class="outline">Refaire</button><button id="cClose" class="solid">C'est bon</button></div>
+</div></dialog>
 
 <dialog id="detail"><div class="sheet">
   <h2 id="dTitle"></h2><p id="dSub" class="soft"></p><dl id="dTiles"></dl>
   <h3>Séries</h3><ul id="dSeries"></ul>
-  <p class="soft">Une série comptée de travers ? Retire-la, les moyennes se recalculent.</p>
+  <p class="soft">Raté ou pause ? Touche le mot pour le corriger. Une série comptée de travers peut être retirée.</p>
   <div class="row"><button id="dDelete" class="danger">Supprimer</button><button id="dClose" class="solid">Fermer</button></div>
 </div></dialog>
 
 <dialog id="settings"><div class="sheet">
   <h2>Réglages</h2>
+  <h3>Calibration</h3>
+  <p id="oCalib" class="soft"></p>
+  <div class="row tight"><button id="calibrate" class="outline">Calibrer sur 20 sauts</button></div>
   <h3>Sensibilité</h3>
   <div class="seg" id="oSens" role="group" aria-label="Sensibilité"><button data-v="faible">Faible</button><button data-v="normale">Normale</button><button data-v="forte">Forte</button></div>
   <p class="soft">Des sauts oubliés : choisis Forte. Des sauts en trop : choisis Faible.</p>
   <h3>Pause qui termine la série</h3>
   <div class="seg" id="oStop" role="group" aria-label="Pause qui termine la série"><button data-v="1000">1 s</button><button data-v="1500">1,5 s</button><button data-v="2000">2 s</button></div>
-  <label class="check"><input type="checkbox" id="oVoice"><span>Annoncer les séries à voix haute</span></label>
+  <label class="check"><input type="checkbox" id="oVoice"><span>Parler : placement, séries et records</span></label>
   <label class="check"><input type="checkbox" id="oTick"><span>Un petit son à chaque saut</span></label>
   <h3>Sauvegarde</h3>
   <p class="soft">Tes séances sont gardées sur ce téléphone. Télécharge une copie avant d'en changer.</p>

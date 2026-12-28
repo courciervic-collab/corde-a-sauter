@@ -1,6 +1,6 @@
 // Garde l'appli sur le téléphone pour qu'elle s'ouvre sans réseau.
 // Change APP à chaque mise à jour ; HEAVY seulement si un fichier de vendor/ change.
-const APP = 'corde-app-2', HEAVY = 'corde-vision-1';
+const APP = 'corde-app-3', HEAVY = 'corde-vision-1';
 const SHELL = ['./', 'app.js', 'detector.js', 'store.js', 'style.css', 'manifest.webmanifest', 'fonts/archivo.woff2', 'icons/192.png'];
 const VISION = ['vendor/vision_bundle.mjs', 'vendor/vision_wasm_internal.js', 'vendor/vision_wasm_internal.wasm', 'vendor/pose_landmarker_lite.task'];
 self.addEventListener('install', e => e.waitUntil((async () => {
